@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Record rules: Users can only access their own chat sessions -->
+    <record id="mcp_chat_session_rule_user" model="ir.rule">
+        <field name="name">MCP Chat Session: User own sessions only</field>
+        <field name="model_id" ref="model_mcp_chat_session"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Record rules: Users can only access messages in their own sessions -->
+    <record id="mcp_chat_message_rule_user" model="ir.rule">
+        <field name="name">MCP Chat Message: User own messages only</field>
+        <field name="model_id" ref="model_mcp_chat_message"/>
+        <field name="domain_force">[('session_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Admin override: full access to all sessions -->
+    <record id="mcp_chat_session_rule_admin" model="ir.rule">
+        <field name="name">MCP Chat Session: Admin full access</field>
+        <field name="model_id" ref="model_mcp_chat_session"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Admin override: full access to all messages -->
+    <record id="mcp_chat_message_rule_admin" model="ir.rule">
+        <field name="name">MCP Chat Message: Admin full access</field>
+        <field name="model_id" ref="model_mcp_chat_message"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

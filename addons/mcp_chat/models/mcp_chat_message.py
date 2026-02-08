@@ -32,7 +32,12 @@ class McpChatMessage(models.Model):
     content_html = fields.Html(
         string='Content HTML',
         compute='_compute_content_html',
-        sanitize=False,
+        sanitize=True,
+        sanitize_tags=True,
+        sanitize_attributes=True,
+        sanitize_style=True,
+        strip_style=False,
+        strip_classes=False,
     )
     is_error = fields.Boolean(
         string='Is Error',

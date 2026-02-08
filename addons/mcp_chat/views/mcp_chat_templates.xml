@@ -75,7 +75,7 @@
                     <span class="mcp-chat-message-sender" t-esc="sender_name"/>
                     <span class="mcp-chat-message-time" t-esc="time"/>
                 </div>
-                <div class="mcp-chat-message-body" t-raw="content_html or content"/>
+                <div class="mcp-chat-message-body" t-out="content_html or content"/>
             </div>
         </div>
     </template>

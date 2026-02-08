@@ -1,6 +1,10 @@
 # Environment files
 .env
+.env.prod
 *.env.local
+
+# SSL certificates (generated, not committed)
+ssl/
 
 # Python
 __pycache__/

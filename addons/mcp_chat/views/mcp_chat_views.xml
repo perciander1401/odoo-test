@@ -84,8 +84,9 @@
                                             invisible="state != 'archived'"/>
                                 </group>
                             </group>
-                            <group string="AI Configuration">
+                            <group string="AI Configuration" groups="base.group_system">
                                 <field name="system_prompt" widget="text" nolabel="1"
+                                       groups="base.group_system"
                                        placeholder="System instructions for the AI assistant..."/>
                             </group>
                         </page>

@@ -29,8 +29,8 @@ services:
       - PASSWORD=${POSTGRES_PASSWORD:-odoo}
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
-      # MCP Server connection via nginx proxy (rewrites Host header)
-      - MCP_SERVER_URL=http://mcp-proxy:8000/mcp/
+      # MCP Server connection (nginx inside container rewrites Host header)
+      - MCP_SERVER_URL=http://mcp-server-backend:8000/mcp/
     volumes:
       - odoo-web-data:/var/lib/odoo
       - ./config:/etc/odoo
@@ -39,21 +39,7 @@ services:
     networks:
       - odoo-network
 
-  # Nginx proxy to rewrite Host header for MCP security
-  mcp-proxy:
-    image: nginx:alpine
-    container_name: odoo19-mcp-proxy
-    depends_on:
-      - mcp-server-backend
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-    ports:
-      - "8000:8000"
-    restart: unless-stopped
-    networks:
-      - odoo-network
-
-  # MCP Server for Odoo (backend, accessed via nginx proxy)
+  # MCP Server for Odoo (nginx bundled inside for Host header rewrite)
   mcp-server-backend:
     build:
       context: .

@@ -28,6 +28,7 @@ Configuracion:
     'depends': ['base', 'web', 'mail'],
     'data': [
         'security/ir.model.access.csv',
+        'security/mcp_chat_security.xml',
         'wizard/mcp_chat_send_wizard_view.xml',
         'views/mcp_chat_views.xml',
         'views/mcp_chat_templates.xml',

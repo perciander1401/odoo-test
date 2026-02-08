@@ -4,8 +4,42 @@ from odoo.http import request
 import json
 import logging
 import base64
+import os
 
 _logger = logging.getLogger(__name__)
+
+# Allowed MIME type prefixes/values for file uploads
+ALLOWED_MIME_PREFIXES = ('image/', 'audio/')
+ALLOWED_MIME_TYPES = {
+    'application/pdf',
+    'text/plain',
+    'text/csv',
+    'application/json',
+    'application/xml',
+}
+
+# Max base64 size (~27MB base64 = ~20MB decoded)
+MAX_UPLOAD_SIZE_B64 = 27 * 1024 * 1024
+
+
+def _is_mime_allowed(mime_type):
+    """Check if a MIME type is in the upload whitelist."""
+    if not mime_type:
+        return False
+    mime_lower = mime_type.lower()
+    if mime_lower in ALLOWED_MIME_TYPES:
+        return True
+    return any(mime_lower.startswith(prefix) for prefix in ALLOWED_MIME_PREFIXES)
+
+
+def _sanitize_filename(filename):
+    """Sanitize a filename: strip path components, limit length."""
+    if not filename:
+        return 'unnamed'
+    safe = os.path.basename(filename)
+    if not safe:
+        return 'unnamed'
+    return safe[:255]
 
 
 class McpChatController(http.Controller):
@@ -48,7 +82,7 @@ class McpChatController(http.Controller):
             _logger.exception("Error in send_message")
             return {
                 'success': False,
-                'error': str(e),
+                'error': 'An internal error occurred while sending the message.',
             }
 
     @http.route('/mcp_chat/upload_attachment', type='json', auth='user', methods=['POST'])
@@ -72,9 +106,31 @@ class McpChatController(http.Controller):
             if not file_name:
                 return {'success': False, 'error': 'No file name provided'}
 
+            # Validate MIME type
+            if not _is_mime_allowed(file_type):
+                return {
+                    'success': False,
+                    'error': 'File type not allowed. Accepted: images, audio, PDF, plain text, CSV, JSON, XML.',
+                }
+
+            # Sanitize filename
+            safe_name = _sanitize_filename(file_name)
+
+            # Server-side size limit (base64 length)
+            if len(file_data) > MAX_UPLOAD_SIZE_B64:
+                return {'success': False, 'error': 'File too large. Maximum size is 20MB.'}
+
+            # Verify session ownership
+            if session_id:
+                session = request.env['mcp.chat.session'].browse(int(session_id))
+                if not session.exists():
+                    return {'success': False, 'error': 'Session not found'}
+                if session.user_id.id != request.env.user.id:
+                    return {'success': False, 'error': 'Access denied'}
+
             # Create attachment
             attachment = request.env['ir.attachment'].create({
-                'name': file_name,
+                'name': safe_name,
                 'datas': file_data,  # Already base64 encoded
                 'res_model': 'mcp.chat.session',
                 'res_id': int(session_id) if session_id else 0,
@@ -95,7 +151,7 @@ class McpChatController(http.Controller):
             _logger.exception("Error in upload_attachment")
             return {
                 'success': False,
-                'error': str(e),
+                'error': 'An internal error occurred while uploading the file.',
             }
 
     @http.route('/mcp_chat/get_messages', type='json', auth='user', methods=['POST'])
@@ -152,7 +208,7 @@ class McpChatController(http.Controller):
             _logger.exception("Error in get_messages")
             return {
                 'success': False,
-                'error': str(e),
+                'error': 'An internal error occurred while retrieving messages.',
             }
 
     @http.route('/mcp_chat/create_session', type='json', auth='user', methods=['POST'])
@@ -193,7 +249,7 @@ class McpChatController(http.Controller):
             _logger.exception("Error in create_session")
             return {
                 'success': False,
-                'error': str(e),
+                'error': 'An internal error occurred while creating the session.',
             }
 
     @http.route('/mcp_chat/get_sessions', type='json', auth='user', methods=['POST'])
@@ -228,7 +284,7 @@ class McpChatController(http.Controller):
             _logger.exception("Error in get_sessions")
             return {
                 'success': False,
-                'error': str(e),
+                'error': 'An internal error occurred while retrieving sessions.',
             }
 
     @http.route('/mcp_chat/test_connection', type='json', auth='user', methods=['POST'])
@@ -253,7 +309,7 @@ class McpChatController(http.Controller):
             return {
                 'success': False,
                 'connected': False,
-                'error': str(e),
+                'error': 'An internal error occurred while testing the connection.',
             }
 
     @http.route('/mcp_chat/clear_session', type='json', auth='user', methods=['POST'])
@@ -286,5 +342,5 @@ class McpChatController(http.Controller):
             _logger.exception("Error in clear_session")
             return {
                 'success': False,
-                'error': str(e),
+                'error': 'An internal error occurred while clearing the session.',
             }

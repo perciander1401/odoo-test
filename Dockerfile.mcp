@@ -1,19 +1,66 @@
 # Dockerfile for MCP Server for Odoo
+# Bundles nginx to rewrite Host header (MCP security requires localhost)
 FROM python:3.12-slim
 
-# Install curl for healthcheck
+# Install nginx and curl (healthcheck)
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends curl && \
+    apt-get install -y --no-install-recommends nginx curl && \
     rm -rf /var/lib/apt/lists/*
 
 # Install MCP Server for Odoo
 RUN pip install --no-cache-dir mcp-server-odoo
 
-# Set working directory
+# Nginx config: listen :8000, rewrite Host, proxy to MCP on :8001
+RUN cat > /etc/nginx/nginx.conf <<'EOF'
+events {
+    worker_connections 256;
+}
+
+http {
+    server {
+        listen 8000;
+        server_name _;
+
+        location / {
+            proxy_pass http://127.0.0.1:8001;
+            proxy_http_version 1.1;
+
+            # Rewrite Host to localhost so MCP security check passes
+            proxy_set_header Host localhost:8001;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+
+            # SSE/Streaming support
+            proxy_set_header Connection '';
+            proxy_buffering off;
+            proxy_cache off;
+            chunked_transfer_encoding off;
+
+            # Timeouts for long-running MCP requests
+            proxy_connect_timeout 300s;
+            proxy_send_timeout 300s;
+            proxy_read_timeout 300s;
+        }
+    }
+}
+EOF
+
 WORKDIR /app
 
-# Expose the MCP server port
+# Entrypoint: start nginx + MCP server
+RUN cat > /app/entrypoint.sh <<'SCRIPT'
+#!/bin/bash
+set -e
+
+# Start nginx in background
+nginx -g 'daemon on;'
+
+# Run MCP server in foreground (PID 1 behavior)
+exec python -m mcp_server_odoo --transport streamable-http --host 127.0.0.1 --port 8001
+SCRIPT
+RUN chmod +x /app/entrypoint.sh
+
 EXPOSE 8000
 
-# Run the MCP server with streamable-http transport
-CMD ["python", "-m", "mcp_server_odoo", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/app/entrypoint.sh"]
