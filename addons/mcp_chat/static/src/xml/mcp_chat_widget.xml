@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Template para el widget de chat OWL -->
+    <t t-name="mcp_chat.ChatWidget">
+        <div class="mcp-chat-widget">
+            <div class="mcp-chat-header">
+                <div class="mcp-chat-header-title">
+                    <i class="fa fa-robot me-2"/>
+                    <span>MCP AI Assistant</span>
+                </div>
+                <div class="mcp-chat-header-actions">
+                    <button type="button" class="btn btn-sm btn-outline-light"
+                            t-on-click="clearMessages" title="Clear conversation">
+                        <i class="fa fa-trash"/>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mcp-chat-body" t-ref="messagesContainer">
+                <div class="mcp-chat-messages-container">
+                    <t t-if="state.messages.length === 0">
+                        <div class="mcp-chat-welcome">
+                            <div class="mcp-chat-welcome-icon">
+                                <i class="fa fa-comments-o fa-3x"/>
+                            </div>
+                            <p class="mcp-chat-welcome-text">
+                                Welcome! I'm your AI assistant integrated with Odoo.
+                                Ask me anything about your business data.
+                            </p>
+                        </div>
+                    </t>
+                    <t t-foreach="state.messages" t-as="message" t-key="message.id">
+                        <div t-att-class="getMessageClass(message)">
+                            <div class="mcp-chat-message-avatar">
+                                <i t-att-class="message.role === 'user' ? 'fa fa-user' : 'fa fa-robot'"/>
+                            </div>
+                            <div class="mcp-chat-message-content">
+                                <div class="mcp-chat-message-header">
+                                    <span class="mcp-chat-message-sender">
+                                        <t t-if="message.role === 'user'">You</t>
+                                        <t t-else="">Assistant</t>
+                                    </span>
+                                    <span class="mcp-chat-message-time" t-esc="formatTime(message.create_date)"/>
+                                </div>
+                                <div class="mcp-chat-message-body">
+                                    <t t-if="message.content_html" t-out="message.content_html"/>
+                                    <t t-else="" t-esc="message.content"/>
+                                </div>
+                                <!-- Attachments display -->
+                                <t t-if="message.attachments and message.attachments.length">
+                                    <div class="mcp-chat-attachments">
+                                        <t t-foreach="message.attachments" t-as="att" t-key="att.id">
+                                            <a t-att-href="att.url" target="_blank" class="mcp-chat-attachment">
+                                                <i t-att-class="getAttachmentIcon(att)"/>
+                                                <span class="mcp-chat-attachment-name" t-esc="att.name"/>
+                                            </a>
+                                        </t>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-if="state.isLoading">
+                        <div class="mcp-chat-message mcp-chat-message-assistant mcp-chat-typing">
+                            <div class="mcp-chat-message-avatar">
+                                <i class="fa fa-robot"/>
+                            </div>
+                            <div class="mcp-chat-message-content">
+                                <div class="mcp-chat-typing-indicator">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+
+            <!-- Pending attachment preview -->
+            <t t-if="state.pendingAttachment">
+                <div class="mcp-chat-pending-attachment">
+                    <div class="mcp-chat-pending-preview">
+                        <t t-if="state.pendingAttachment.type === 'image'">
+                            <img t-att-src="state.pendingAttachment.preview" alt="Preview"/>
+                        </t>
+                        <t t-elif="state.pendingAttachment.type === 'audio'">
+                            <i class="fa fa-microphone fa-2x"/>
+                            <span>Voice message</span>
+                        </t>
+                        <t t-else="">
+                            <i class="fa fa-file fa-2x"/>
+                            <span t-esc="state.pendingAttachment.name"/>
+                        </t>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger mcp-chat-pending-remove"
+                            t-on-click="removePendingAttachment">
+                        <i class="fa fa-times"/>
+                    </button>
+                </div>
+            </t>
+
+            <!-- Camera modal -->
+            <t t-if="state.showCamera">
+                <div class="mcp-camera-overlay">
+                    <div class="mcp-camera-container">
+                        <div class="mcp-camera-header">
+                            <span>Take Photo</span>
+                            <button type="button" class="btn btn-sm btn-outline-light"
+                                    t-on-click="closeCamera">
+                                <i class="fa fa-times"/>
+                            </button>
+                        </div>
+                        <video t-ref="cameraVideo" autoplay="true" playsinline="true"
+                               class="mcp-camera-video"/>
+                        <canvas t-ref="cameraCanvas" class="mcp-camera-canvas"/>
+                        <div class="mcp-camera-actions">
+                            <button type="button" class="btn btn-light btn-lg mcp-camera-capture"
+                                    t-on-click="capturePhoto">
+                                <i class="fa fa-circle"/>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </t>
+
+            <div class="mcp-chat-footer">
+                <div class="mcp-chat-input-container">
+                    <!-- Action buttons (left side) -->
+                    <div class="mcp-chat-action-buttons">
+                        <button type="button" class="btn mcp-chat-action-btn"
+                                t-on-click="triggerFileUpload" title="Attach file"
+                                t-att-disabled="state.isLoading">
+                            <i class="fa fa-paperclip"/>
+                        </button>
+                        <button type="button" class="btn mcp-chat-action-btn"
+                                t-on-click="openCamera" title="Take photo"
+                                t-att-disabled="state.isLoading">
+                            <i class="fa fa-camera"/>
+                        </button>
+                        <input type="file" t-ref="fileInput" class="d-none"
+                               t-on-change="onFileSelected"
+                               accept="image/*,application/pdf,.txt,.csv,.json,.xml,.md"/>
+                    </div>
+
+                    <textarea class="mcp-chat-input" t-ref="chatInput"
+                              t-model="state.inputValue"
+                              t-on-keydown="onKeyDown"
+                              placeholder="Type your message..."
+                              rows="1"/>
+
+                    <!-- Right side: voice or send -->
+                    <t t-if="state.isRecording">
+                        <button type="button" class="btn btn-danger mcp-chat-send mcp-recording-active"
+                                t-on-click="stopRecording" title="Stop recording">
+                            <i class="fa fa-stop"/>
+                        </button>
+                    </t>
+                    <t t-elif="state.inputValue.trim() or state.pendingAttachment">
+                        <button type="button" class="btn btn-primary mcp-chat-send"
+                                t-on-click="sendMessage"
+                                t-att-disabled="state.isLoading">
+                            <i class="fa fa-paper-plane"/>
+                        </button>
+                    </t>
+                    <t t-else="">
+                        <button type="button" class="btn btn-secondary mcp-chat-send"
+                                t-on-click="startRecording" title="Record voice message"
+                                t-att-disabled="state.isLoading">
+                            <i class="fa fa-microphone"/>
+                        </button>
+                    </t>
+                </div>
+
+                <!-- Recording indicator -->
+                <t t-if="state.isRecording">
+                    <div class="mcp-recording-indicator">
+                        <span class="mcp-recording-dot"></span>
+                        <span class="mcp-recording-text">Recording... <t t-esc="state.recordingTime"/>s</span>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

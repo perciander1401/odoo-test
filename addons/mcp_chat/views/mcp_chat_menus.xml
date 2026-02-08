@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Accion para sesiones de chat -->
+    <record id="action_mcp_chat_session" model="ir.actions.act_window">
+        <field name="name">Chat Sessions</field>
+        <field name="res_model">mcp.chat.session</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_filter_my_sessions': 1, 'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Start a new chat session!
+            </p>
+            <p>
+                Create a new chat session to interact with the AI assistant.
+                Ask questions about your Odoo data or get help with your tasks.
+            </p>
+        </field>
+    </record>
+
+    <!-- Accion para ver todos los mensajes -->
+    <record id="action_mcp_chat_message" model="ir.actions.act_window">
+        <field name="name">All Messages</field>
+        <field name="res_model">mcp.chat.message</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Accion para crear nueva sesion -->
+    <record id="action_mcp_chat_new_session" model="ir.actions.act_window">
+        <field name="name">New Chat</field>
+        <field name="res_model">mcp.chat.session</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_user_id': uid}</field>
+    </record>
+
+    <!-- Menu principal -->
+    <menuitem id="menu_mcp_chat_root"
+              name="MCP Chat"
+              web_icon="mcp_chat,static/description/icon.png"
+              sequence="100"/>
+
+    <!-- Submenu Chat -->
+    <menuitem id="menu_mcp_chat_sessions"
+              name="Chat Sessions"
+              parent="menu_mcp_chat_root"
+              action="action_mcp_chat_session"
+              sequence="10"/>
+
+    <!-- Submenu New Chat -->
+    <menuitem id="menu_mcp_chat_new"
+              name="New Chat"
+              parent="menu_mcp_chat_root"
+              action="action_mcp_chat_new_session"
+              sequence="5"/>
+
+    <!-- Submenu Configuration -->
+    <menuitem id="menu_mcp_chat_config"
+              name="Configuration"
+              parent="menu_mcp_chat_root"
+              sequence="50"/>
+
+    <!-- Submenu All Messages (under Configuration) -->
+    <menuitem id="menu_mcp_chat_messages"
+              name="All Messages"
+              parent="menu_mcp_chat_config"
+              action="action_mcp_chat_message"
+              sequence="10"/>
+</odoo>

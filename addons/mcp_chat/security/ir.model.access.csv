@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mcp_chat_session_user,mcp.chat.session.user,model_mcp_chat_session,base.group_user,1,1,1,0
+access_mcp_chat_session_admin,mcp.chat.session.admin,model_mcp_chat_session,base.group_system,1,1,1,1
+access_mcp_chat_message_user,mcp.chat.message.user,model_mcp_chat_message,base.group_user,1,1,1,0
+access_mcp_chat_message_admin,mcp.chat.message.admin,model_mcp_chat_message,base.group_system,1,1,1,1
+access_mcp_chat_send_wizard_user,mcp.chat.send.wizard.user,model_mcp_chat_send_wizard,base.group_user,1,1,1,1

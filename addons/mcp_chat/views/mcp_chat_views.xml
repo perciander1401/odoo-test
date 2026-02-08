@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de lista para sesiones de chat -->
+    <record id="view_mcp_chat_session_tree" model="ir.ui.view">
+        <field name="name">mcp.chat.session.list</field>
+        <field name="model">mcp.chat.session</field>
+        <field name="arch" type="xml">
+            <list string="Chat Sessions">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="message_count"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-muted="state == 'archived'"/>
+                <field name="write_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista de formulario para sesiones de chat - Interfaz tipo Chat -->
+    <record id="view_mcp_chat_session_form" model="ir.ui.view">
+        <field name="name">mcp.chat.session.form</field>
+        <field name="model">mcp.chat.session</field>
+        <field name="arch" type="xml">
+            <form string="Chat Session">
+                <header>
+                    <button name="action_open_send_wizard" type="object"
+                            string="Send Message" class="btn-primary"
+                            icon="fa-paper-plane"/>
+                    <button name="action_clear_messages" type="object"
+                            string="Clear Chat" class="btn-secondary"
+                            icon="fa-trash"
+                            confirm="Are you sure you want to delete all messages?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title mb-3">
+                        <h1>
+                            <field name="name" placeholder="Chat Name"/>
+                        </h1>
+                    </div>
+
+                    <notebook>
+                        <page string="Chat" name="chat" icon="fa-comments">
+                            <!-- Boton de enviar mensaje prominente -->
+                            <div class="mb-3 text-center">
+                                <button name="action_open_send_wizard" type="object"
+                                        string="Write a Message" class="btn btn-lg btn-primary"
+                                        icon="fa-pencil"/>
+                            </div>
+
+                            <!-- Mensajes del chat en formato legible -->
+                            <field name="chat_message_ids" nolabel="1" readonly="1">
+                                <list create="false" delete="false" edit="false"
+                                      decoration-info="role == 'user'"
+                                      decoration-success="role == 'assistant'"
+                                      decoration-danger="is_error == True"
+                                      default_order="create_date desc">
+                                    <field name="role" string="From" width="80px"/>
+                                    <field name="content" string="Message"/>
+                                    <field name="attachment_ids" string="Files" widget="many2many_tags"/>
+                                    <field name="create_date" string="Time" width="150px"/>
+                                    <field name="is_error" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Settings" name="settings" icon="fa-cog">
+                            <group>
+                                <group string="Session Info">
+                                    <field name="user_id" readonly="1"/>
+                                    <field name="message_count" readonly="1"/>
+                                    <field name="create_date" readonly="1"/>
+                                    <field name="write_date" readonly="1"/>
+                                </group>
+                                <group string="Actions">
+                                    <button name="action_archive" type="object"
+                                            string="Archive Session" class="btn-secondary"
+                                            icon="fa-archive"
+                                            invisible="state != 'active'"/>
+                                    <button name="action_restore" type="object"
+                                            string="Restore Session" class="btn-primary"
+                                            icon="fa-undo"
+                                            invisible="state != 'archived'"/>
+                                </group>
+                            </group>
+                            <group string="AI Configuration">
+                                <field name="system_prompt" widget="text" nolabel="1"
+                                       placeholder="System instructions for the AI assistant..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Kanban para sesiones de chat -->
+    <record id="view_mcp_chat_session_kanban" model="ir.ui.view">
+        <field name="name">mcp.chat.session.kanban</field>
+        <field name="model">mcp.chat.session</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <templates>
+                    <t t-name="card">
+                        <div class="mcp-chat-kanban-card p-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <strong><field name="name"/></strong>
+                                <span class="badge" t-attf-class="text-bg-#{record.state.raw_value == 'active' and 'success' or 'secondary'}">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                            <div class="text-muted small mb-2">
+                                <i class="fa fa-comment-o me-1"/>
+                                <field name="message_count"/> messages
+                            </div>
+                            <div class="text-muted small text-truncate" t-if="record.last_message.value">
+                                <field name="last_message"/>
+                            </div>
+                            <div class="mt-2 text-muted small">
+                                <i class="fa fa-clock-o me-1"/>
+                                <field name="write_date"/>
+                            </div>
+                            <div class="mt-2" groups="base.group_system">
+                                <button name="unlink" type="object"
+                                        string="Delete" class="btn btn-sm btn-danger"
+                                        icon="fa-trash"
+                                        confirm="Are you sure you want to delete this session and all its messages?"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Vista de busqueda -->
+    <record id="view_mcp_chat_session_search" model="ir.ui.view">
+        <field name="name">mcp.chat.session.search</field>
+        <field name="model">mcp.chat.session</field>
+        <field name="arch" type="xml">
+            <search string="Search Sessions">
+                <field name="name"/>
+                <field name="user_id"/>
+                <filter string="Active" name="filter_active"
+                        domain="[('state', '=', 'active')]"/>
+                <filter string="Archived" name="filter_archived"
+                        domain="[('state', '=', 'archived')]"/>
+                <separator/>
+                <filter string="My Sessions" name="filter_my_sessions"
+                        domain="[('user_id', '=', uid)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Vista de lista para mensajes -->
+    <record id="view_mcp_chat_message_tree" model="ir.ui.view">
+        <field name="name">mcp.chat.message.list</field>
+        <field name="model">mcp.chat.message</field>
+        <field name="arch" type="xml">
+            <list string="Messages" create="false" edit="false" default_order="create_date desc">
+                <field name="session_id"/>
+                <field name="role"/>
+                <field name="content"/>
+                <field name="attachment_ids" widget="many2many_tags" string="Attachments"/>
+                <field name="create_date"/>
+                <field name="is_error"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista de formulario para mensajes -->
+    <record id="view_mcp_chat_message_form" model="ir.ui.view">
+        <field name="name">mcp.chat.message.form</field>
+        <field name="model">mcp.chat.message</field>
+        <field name="arch" type="xml">
+            <form string="Message" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="session_id"/>
+                            <field name="role"/>
+                            <field name="is_error"/>
+                        </group>
+                        <group>
+                            <field name="create_date"/>
+                            <field name="tokens_used"/>
+                            <field name="processing_time"/>
+                        </group>
+                    </group>
+                    <group string="Attachments" invisible="not attachment_ids">
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                    </group>
+                    <group string="Message Content">
+                        <field name="content" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

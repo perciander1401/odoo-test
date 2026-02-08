@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mcp_chat.MediaCaptureWidget">
+        <div class="mcp-media-capture" t-ref="root">
+            <!-- Action buttons -->
+            <div class="mcp-media-buttons">
+                <t t-if="!state.isRecording">
+                    <button type="button" class="btn btn-outline-primary me-2"
+                            t-on-click="startRecording" title="Record voice message">
+                        <i class="fa fa-microphone me-1"/> Voice
+                    </button>
+                </t>
+                <t t-else="">
+                    <button type="button" class="btn btn-danger me-2"
+                            t-on-click="stopRecording" title="Stop recording">
+                        <i class="fa fa-stop me-1"/> Stop
+                        <span class="mcp-rec-badge">
+                            <span class="mcp-rec-dot"></span>
+                            <t t-esc="state.recordingTime"/>s
+                        </span>
+                    </button>
+                </t>
+                <button type="button" class="btn btn-outline-primary"
+                        t-on-click="openCamera" title="Take photo with camera">
+                    <i class="fa fa-camera me-1"/> Camera
+                </button>
+            </div>
+
+            <!-- Camera overlay -->
+            <t t-if="state.showCamera">
+                <div class="mcp-camera-overlay">
+                    <div class="mcp-camera-container">
+                        <div class="mcp-camera-header">
+                            <span>Take Photo</span>
+                            <button type="button" class="btn btn-sm btn-outline-light"
+                                    t-on-click="closeCamera">
+                                <i class="fa fa-times"/>
+                            </button>
+                        </div>
+                        <video t-ref="cameraVideo" autoplay="true" playsinline="true"
+                               class="mcp-camera-video"/>
+                        <canvas t-ref="cameraCanvas" class="mcp-camera-canvas"/>
+                        <div class="mcp-camera-actions">
+                            <button type="button" class="btn btn-light btn-lg mcp-camera-capture"
+                                    t-on-click="capturePhoto">
+                                <i class="fa fa-circle"/>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

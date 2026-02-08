@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"D:\\\\Users\\\\Mis Documentos\\\\Odoo\\\\scripts\\\\start-odoo.ps1\")",
+      "Bash(powershell -Command:*)",
+      "Bash(docker ps:*)",
+      "WebFetch(domain:ai.google.dev)",
+      "WebFetch(domain:www.odoo.com)",
+      "WebFetch(domain:firebase.google.com)",
+      "Bash(docker exec:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker-compose:*)",
+      "Bash(findstr:*)",
+      "Bash(Select-String -Pattern \"MCP\")",
+      "Bash(timeout:*)",
+      "Bash(docker inspect:*)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(docker stop:*)",
+      "Bash(docker rm:*)",
+      "Bash(curl:*)",
+      "Bash(python -m py_compile:*)",
+      "Bash(python:*)",
+      "Bash(Start-Sleep -Seconds 3)",
+      "Bash(Select-String -Pattern \"Error|error|Exception|Traceback\" -Context 0,5)",
+      "Bash(Select-Object -Last 20)",
+      "WebFetch(domain:community.n8n.io)",
+      "WebFetch(domain:forum.cursor.com)",
+      "Bash(docker cp:*)",
+      "WebFetch(domain:api-docs.deepseek.com)",
+      "Bash(powershell -ExecutionPolicy Bypass -File:*)",
+      "Bash(docker compose restart:*)",
+      "Bash(docker compose:*)"
+    ]
+  }
+}

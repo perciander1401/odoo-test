@@ -1,0 +1,83 @@
+services:
+  db:
+    image: postgres:16
+    container_name: odoo19-db
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-odoo}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-odoo}
+      - POSTGRES_DB=${POSTGRES_DB:-postgres}
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - odoo-network
+
+  odoo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: odoo19-mcp:latest
+    container_name: odoo19-web
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+      - "8072:8072"
+    environment:
+      - HOST=db
+      - USER=${POSTGRES_USER:-odoo}
+      - PASSWORD=${POSTGRES_PASSWORD:-odoo}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      # MCP Server connection via nginx proxy (rewrites Host header)
+      - MCP_SERVER_URL=http://mcp-proxy:8000/mcp/
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+      - ./config:/etc/odoo
+      - ./addons:/mnt/extra-addons
+    restart: unless-stopped
+    networks:
+      - odoo-network
+
+  # Nginx proxy to rewrite Host header for MCP security
+  mcp-proxy:
+    image: nginx:alpine
+    container_name: odoo19-mcp-proxy
+    depends_on:
+      - mcp-server-backend
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    networks:
+      - odoo-network
+
+  # MCP Server for Odoo (backend, accessed via nginx proxy)
+  mcp-server-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.mcp
+    image: odoo19-mcp-server:latest
+    container_name: odoo19-mcp-server
+    depends_on:
+      - odoo
+    environment:
+      # Connection to Odoo (internal docker network)
+      - ODOO_URL=http://odoo:8069
+      - ODOO_USER=${ODOO_USER:-admin}
+      - ODOO_PASSWORD=${ODOO_PASSWORD:-admin}
+      - ODOO_DB=${ODOO_DB:-odoo}
+      # YOLO mode for development (bypasses MCP module requirement)
+      - ODOO_YOLO=${ODOO_YOLO:-true}
+    restart: unless-stopped
+    networks:
+      - odoo-network
+
+volumes:
+  odoo-db-data:
+  odoo-web-data:
+
+networks:
+  odoo-network:
+    driver: bridge

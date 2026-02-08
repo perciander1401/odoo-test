@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista del wizard para enviar mensajes -->
+    <record id="view_mcp_chat_send_wizard_form" model="ir.ui.view">
+        <field name="name">mcp.chat.send.wizard.form</field>
+        <field name="model">mcp.chat.send.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Send Message">
+                <div class="alert alert-info" role="alert">
+                    <i class="fa fa-info-circle"/> Type your message below and/or attach files.
+                    You can also record voice messages or take photos.
+                    <strong>Please wait</strong> while processing.
+                </div>
+                <group>
+                    <field name="session_id" invisible="1"/>
+                    <field name="message" widget="text"
+                           placeholder="Type your message here... (Ctrl+V to paste screenshots)"
+                           nolabel="1" style="min-height: 100px;"/>
+                </group>
+                <group string="Voice &amp; Camera">
+                    <field name="media_capture" widget="media_capture" nolabel="1"/>
+                </group>
+                <group string="Attachments">
+                    <field name="attachment_ids" widget="many2many_binary"
+                           string="Files"
+                           help="Attach images (jpg, png, gif, webp), PDFs, or documents"/>
+                </group>
+                <div class="alert alert-secondary small" role="alert">
+                    <strong>Supported:</strong> Images, PDFs, Text, Audio (voice), Video.
+                    Max: 20MB per file.
+                </div>
+                <footer>
+                    <button name="action_send" type="object"
+                            string="Send Message" class="btn-primary"
+                            icon="fa-paper-plane"
+                            data-hotkey="enter"
+                            help="Click to send your message to the AI assistant"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Accion para abrir el wizard -->
+    <record id="action_mcp_chat_send_wizard" model="ir.actions.act_window">
+        <field name="name">Send Message</field>
+        <field name="res_model">mcp.chat.send.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_session_id': active_id}</field>
+    </record>
+</odoo>
